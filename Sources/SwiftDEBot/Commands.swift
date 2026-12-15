@@ -16,6 +16,7 @@ let messageCommands: [MessageCommand] = [
   PingCommand(),
 
   TypoCommand(),
+  KeywordReactionCommand(),
 ]
 
 let reactionCommands: [ReactionCommand] = [
