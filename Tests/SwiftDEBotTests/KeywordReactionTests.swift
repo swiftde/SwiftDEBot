@@ -4,23 +4,28 @@ import Testing
 @testable import SwiftDEBot
 
 private let emojiForKeyword = [
-  "nix": "❄️",
   "nixos": "❄️",
   "tailscale": "🔗",
 ]
 
-/// Keywords in random case, which must not affect matching.
-private let keywords = zip(
-  Gen<String?>.element(of: Array(emojiForKeyword.keys)).compactMap { $0 },
-  Gen.bool.array(of: 9)
-)
-.map { keyword, flips in
-  String(
-    keyword.enumerated().map { offset, character in
-      flips[offset] ? Character(character.uppercased()) : character
-    }
+private let emojiForExactKeyword = ["Nix": "❄️"]
+
+/// Keywords in random case, which must not affect matching, mixed with
+/// case-sensitive keywords as written.
+private let keywords = Gen<String>.oneOf(
+  zip(
+    Gen<String?>.element(of: Array(emojiForKeyword.keys)).compactMap { $0 },
+    Gen.bool.array(of: 9)
   )
-}
+  .map { keyword, flips in
+    String(
+      keyword.enumerated().map { offset, character in
+        flips[offset] ? Character(character.uppercased()) : character
+      }
+    )
+  },
+  Gen<String?>.element(of: Array(emojiForExactKeyword.keys)).compactMap { $0 },
+)
 .array(of: 0...4)
 
 /// Filler words that never spell a keyword.
@@ -49,7 +54,10 @@ struct KeywordReactionTests {
         .reduce(separators[0]) { $0 + $1.0 + $1.1 }
 
       let emoji = KeywordReactionCommand.emoji(for: content)
-      #expect(Set(emoji) == Set(keywords.compactMap { emojiForKeyword[$0.lowercased()] }))
+      #expect(
+        Set(emoji)
+          == Set(keywords.compactMap { emojiForExactKeyword[$0] ?? emojiForKeyword[$0.lowercased()] })
+      )
       #expect(emoji.count == Set(emoji).count)
     }
   }
@@ -58,8 +66,11 @@ struct KeywordReactionTests {
     "Nixie",
     "MyNix",
     "Tailscales",
+    // German for "nothing", far more common than the tool.
+    "Da ist nix.",
+    "NIX",
   ])
-  func ignoresKeywordsInsideLongerWords(content: String) {
+  func ignoresNonKeywords(content: String) {
     #expect(KeywordReactionCommand.emoji(for: content).isEmpty)
   }
 }
