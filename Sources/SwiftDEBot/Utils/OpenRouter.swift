@@ -92,6 +92,11 @@ struct ChatCompletionRequest: Encodable {
     static func webSearch(maxResults: Int, maxUses: Int) -> Self {
       .init(type: "openrouter:web_search", parameters: ["max_results": maxResults, "max_uses": maxUses])
     }
+
+    /// See https://openrouter.ai/docs/guides/features/server-tools/web-fetch
+    static func webFetch(maxUses: Int) -> Self {
+      .init(type: "openrouter:web_fetch", parameters: ["max_uses": maxUses])
+    }
   }
 }
 
