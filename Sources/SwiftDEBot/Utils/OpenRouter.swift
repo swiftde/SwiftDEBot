@@ -28,7 +28,9 @@ extension HTTPClient {
 }
 
 struct ChatCompletionRequest: Encodable {
-  var model = "z-ai/glm-5.3-flash"
+  /// A preset, so the model can change in OpenRouter's dashboard without a release. It has to accept image input.
+  /// See https://openrouter.ai/docs/guides/features/presets
+  var model = "@preset/swiftdebot"
   let messages: [Message]
   let temperature: Double
   var tools: [Tool]? = nil
